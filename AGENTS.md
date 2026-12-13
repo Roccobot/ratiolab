@@ -1,12 +1,9 @@
 # AGENTS.md: le regole di `Roccobot/ratiolab`
 
 > **Cos'è questo file.** Quello che ogni agente legge all'avvio in questo repo: Codex lo legge
-> da sé, Claude Code lo importa da `CLAUDE.md`. Contiene due blocchi: il
-> **nucleo universale**, copiato da `rules/Core.md` di `Roccobot/tools` e da modificare solo là,
-> e il **nucleo del repo**, cioè le sue regole in una riga col rimando a `Rules.md`, che ne dà il
-> testo completo e il perché.
-> ⚠️ **`Rules.md` non si carica da sé, su nessuna piattaforma** (dal 2026-10-10): si legge per
-> intero prima di lavorare su una cosa di cui parla, e le righe qui sotto dicono in quale sezione.
+> da sé, Claude Code lo importa da `CLAUDE.md`. Il blocco fra `core:begin` e `core:end` è il
+> nucleo universale, copiato da `rules/Core.md` di `Roccobot/tools`; sotto c'è la parte di questo
+> repo.
 
 <!-- core:begin (generated from rules/Core.md: edit there, never here) -->
 
@@ -103,67 +100,15 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
 
 ## 🧭 Il nucleo di `ratiolab`
 
-- **Che cos'è**: RatioLab, una pagina sola (`index.html`, senza build e senza dipendenze
-  committate) che riduce due numeri al loro rapporto, lo confronta coi formati standard e ne
-  disegna il riquadro. La pubblica Pages all'indirizzo
-  [roccobot.github.io/ratiolab](https://roccobot.github.io/ratiolab/), lo stesso di quando era
-  una cartella dell'hub (`Rules.md` § '🧭 Che cos'è').
-- **Tutto avviene nel browser**: nessun dato lascia la pagina e non si scrive niente da nessuna
-  parte (niente `localStorage`, niente cookie), nemmeno il tema, che la scorciatoia nascosta `T`
-  rovescia per la sola visita (`Rules.md` § '🧭 Che cos'è').
-- **Che cosa è pesante qui**, oltre all'elenco universale: una memoria qualunque (sarebbe la
-  prima del progetto) o un dato che lascia la pagina, perché cambia la proprietà qui sopra. Si
-  concorda prima di farla (`Rules.md` § '🧭 Che cos'è').
-- **Ramo `main`, SlimVer `x.xx`**, con la fonte unica nella costante `VERSIONE` in testa allo
-  script: la pagina scrive il numero da sé sotto il titolo, e **prima** del collegamento a
-  roccobot.me, per istruzione dell'utente dalla `1.01`, o si leggerebbe come la versione di quel
-  sito (`Rules.md` § '🔢 Versione del progetto').
-- **Verifica di pubblicazione**: un `curl` su `https://roccobot.github.io/ratiolab/index.html`
-  cercando `const VERSIONE`. La sonda è l'HTML, che può restare nella cache davanti a Pages anche
-  a deploy arrivato: il `curl` si fa con `-H 'Cache-Control: no-cache'`, come prescrivono le
-  regole dell'hub (`Rules.md` § '🔢 Versione del progetto').
-- **La pagina è dell'utente**: entrando qui sono cambiati solo i tre `innerHTML`, diventati nodi
-  composti (`separatorNodes`, `writeNumber`, `writeCopyable`, che fino alla `1.02` si chiamava
-  `copyableNumber`), la versione in pagina e un commento sbagliato; il resto è come l'ha scritto
-  lui. Correggere un solo commento non bumpa la versione, per sua istruzione (`Rules.md` § '📥 Il
-  file arriva dall'utente, e tre cose sono cambiate entrando qui').
-- **La tilde compare solo sul rapporto approssimato**, e la decide lo stesso test della
-  percentuale, `isExactMatch` (scarto arrotondato a due decimali), mai un secondo confronto. La
-  riga dei dettagli si nasconde solo quando le tre diciture sono la stessa stringa (un rapporto
-  intero), e nascosta tiene il suo posto (`Rules.md`, la sezione della tilde, che viene subito
-  dopo § '📥 Il file arriva dall'utente, e tre cose sono cambiate entrando qui').
-- **Il risultato aspetta 330 ms dall'ultimo tasto**, valore scelto dall'utente sui dati
-  (l'intervallo medio fra due tasti su telefono). Il campo si aggiorna subito; lo scambio e il
-  cambio di separatore ridisegnano all'istante e annullano prima il ricalcolo in attesa
-  (`Rules.md` § '⏱️ Il risultato aspetta la fine della digitazione, e chi entra o esce sfuma').
-- **Dissolvenze di 50 ms, con due modi di sparire**: il blocco del risultato e la riga dei
-  dettagli tengono lo spazio (`visibility`), la pastiglia della percentuale lascia il flusso. I
-  quattro pezzi della riga sono nodi fissi che si riscrivono, anche a riga nascosta; fra il
-  rientro nel flusso e l'opacità serve un reflow; la durata vive nel foglio di stile e nello
-  script, e le due copie vanno cambiate insieme (`Rules.md` § '⏱️ Il risultato aspetta la fine
-  della digitazione, e chi entra o esce sfuma').
-- **La scala è una riga sola**, il corpo di radice
-  `clamp(16px, min(100vw / 34, 100vh / 48.5), 48px)`, perché Tailwind misura in `rem`. I due
-  divisori si rimisurano **a pagina piena**, col risultato in scena: misurati a campi vuoti fanno
-  traboccare la finestra di 107 pixel su un desktop. Il vincolo è l'altezza, quindi il tetto si
-  raggiunge di rado (1,22x su 1920x950) e non è un difetto (`Rules.md` § '🔍 La pagina cresce
-  con lo spazio che ha').
-- **Il glifo Roccobot nel logo non si tocca mai**: il tracciato è identico a quello di
-  `ic_tian.xml` di AIV, il `viewBox` è il riquadro misurato dell'inchiostro (la centratura ottica
-  è per costruzione), il colore è quello del fondo pagina al 30% di opacità e `fill-rule` resta
-  `evenodd` (`Rules.md` § '✒️ Il glifo personale dentro il logo').
-- **Il `:` fra i campi si centra sull'inchiostro**, con un `transform` in em misurato a runtime
-  (`measureText` su un canvas) e chiamato subito e su `load`: nessuna `line-height` lo corregge, e
-  una costante varrebbe per un font solo, perché la pagina usa il font del dispositivo (`Rules.md`
-  § '📏 Il `:` fra i due campi, e perché la sua misura si fa a runtime').
-- **UI in italiano, deroga dichiarata di questo solo progetto** (le frasi le ha scritte
-  l'utente); i commenti del codice restano in inglese (`Rules.md` § '🗣️ Lingua della UI:
-  italiano, ed è una deroga dichiarata').
-- **Tailwind arriva da `cdn.tailwindcss.com`**, col tema in linea, e dal 2026-09-22 il
-  contenitore di una sessione lo raggiunge: un banco misura la resa vera, e uno che impone a mano
-  le misure di Tailwind è superato. Senza quella risposta la pagina funziona ma non ha grafica
-  (`Rules.md` § '🎨 Tailwind arriva da un CDN').
-- **I gesti**: il tocco su un numero lo copia (riconoscimento delegato al documento, che legge
-  `data-copy`); Tab gira fra i due campi e basta (`tabindex="-1"` sui comandi accessori); il menu
-  del tasto destro e `-webkit-touch-callout` sono disattivati; il cambio di separatore converte
-  quello che è già scritto (`Rules.md` § '⌨️ I gesti, e perché sono quelli').
+- **Che cos'è**: RatioLab, una pagina sola (`index.html`) che riduce due numeri al loro rapporto;
+  repo `Roccobot/ratiolab`, ramo principale `main`, pubblicata su <https://roccobot.github.io/ratiolab/>.
+- **Prima di lavorare**: `memory_context` con `project` = `ratiolab`, poi la nota
+  `regole-di-progetto/ratiolab/rules.md` di One AI Memory; `Rules.md` di questo repo ne elenca i titoli.
+- **Niente si memorizza nel browser e nessun dato esce dalla pagina**: una memoria qualunque, anche
+  per il tema, è una modifica pesante da concordare (`Rules.md` § '🧭 Che cos'è').
+- **La pagina è del titolare**: si ritocca il minimo, e il glifo del logo non si modifica mai
+  (`Rules.md` § '📥 La pagina è del titolare' e § '✒️ Il glifo personale dentro il logo').
+- **La versione (`VERSIONE`) si scrive prima del link a roccobot.me**
+  (`Rules.md` § '🔢 Versione del progetto').
+- **Sonda di pubblicazione**: `curl` con `Cache-Control: no-cache` su
+  `https://roccobot.github.io/ratiolab/index.html`, cercando `const VERSIONE`.
